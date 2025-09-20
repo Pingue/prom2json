@@ -1,0 +1,43 @@
+version: '3.8'
+
+services:
+  prom2json:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - PROMETHEUS_URL=http://host.docker.internal:9090
+      - METRICS=up,node_cpu_seconds_total
+      - PORT=8080
+      - HOST=0.0.0.0
+      - MINUTES_BACK=1440
+      - REFRESH_INTERVAL=300
+      - STEP=60s
+      - INCLUDE_LABELS=instance,job
+      - VERBOSE=false
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:8080/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  # Example with custom configuration
+  prom2json-custom:
+    build: .
+    ports:
+      - "8081:8081"
+    environment:
+      - PROMETHEUS_URL=http://192.168.12.229:9090
+      - METRICS=player_position
+      - PORT=8081
+      - HOST=0.0.0.0
+      - MINUTES_BACK=60
+      - REFRESH_INTERVAL=120
+      - STEP=30s
+      - INCLUDE_LABELS=name
+      - VERBOSE=true
+    restart: unless-stopped
+    profiles:
+      - custom
